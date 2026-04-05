@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Tabel Periodik 118 Unsur | Filter Golongan 1A-8A & 1B-8B | Dark Aesthetic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .periodic-wrapper {
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .title-section {
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .title-section h1 {
+            font-size: clamp(1.1rem, 5vw, 2rem);
+            background: linear-gradient(135deg, #e0eaff, #b6c8ff, #8a9eff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .sub {
+            color: #9aa9c7;
+            font-size: clamp(0.6rem, 3vw, 0.8rem);
+        }
+
+        /* Panel Filter - Seperti gambar: banyak saringan golongan */
+        .filter-panel {
+            background: rgba(8, 18, 32, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(90, 140, 255, 0.3);
+        }
+
+        .filter-section {
+            margin-bottom: 1rem;
+        }
+
+        .filter-title {
+            color: #bdd4ff;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background: rgba(20, 30, 50, 0.8);
+            border: none;
+            padding: 5px 12px;
+            border-radius: 40px;
+            color: #ccdeff;
+            font-weight: 500;
+            font-size: clamp(0.65rem, 2.5vw, 0.75rem);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 2px solid #5f7eff;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(145deg, #2f4b8f, #1e3a6f);
+            color: white;
+            box-shadow: 0 0 12px rgba(80, 150, 255, 0.6);
+            border-left: 2px solid #ffd966;
+        }
+
+        .filter-btn.reset-btn {
+            background: rgba(80, 50, 70, 0.7);
+            border-left: 2px solid #ffaa88;
+            color: #ffcfb0;
+        }
+
+        .filter-group-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .info-stats {
+            background: #0a1020cc;
+            padding: 4px 14px;
+            border-radius: 36px;
+            font-size: clamp(0.65rem, 2.5vw, 0.75rem);
+            color: #bdd4ff;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .info-stats span {
+            color: #ffdf9c;
+            font-weight: bold;
+        }
+
+        /* Legend Warna Jenis Unsur */
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(100, 150, 255, 0.25);
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: clamp(0.5rem, 2vw, 0.65rem);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 8px;
+            border-radius: 40px;
+            color: #bbd2ff;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        /* GRID TABEL PERIODIK */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(50px, 1fr));
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .element {
+            background: rgba(10, 18, 30, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 10px;
+            padding: 5px 2px;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid rgba(70, 120, 210, 0.3);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+            color: #eef3ff;
+        }
+
+        /* Mode redup */
+        .element.dimmed {
+            opacity: 0.35;
+            filter: grayscale(0.3);
+            background: rgba(5, 12, 22, 0.8);
+            border-color: rgba(60, 90, 140, 0.2);
+        }
+
+        /* Mode menyala terang */
+        .element.highlight-active {
+            opacity: 1;
+            filter: drop-shadow(0 0 6px rgba(80, 180, 255, 0.5));
+            border: 1px solid #ffdf9c;
+            transform: scale(1.01);
+            background: radial-gradient(circle at 30% 20%, rgba(50, 100, 200, 0.5), rgba(20, 40, 80, 0.9));
+        }
+
+        /* Border kiri berdasarkan jenis unsur */
+        .element[data-type="Nonmetal"] { border-left: 3px solid #6bc8ff; }
+        .element[data-type="Noble Gas"] { border-left: 3px solid #d9b4ff; }
+        .element[data-type="Alkali Metal"] { border-left: 3px solid #ffaa88; }
+        .element[data-type="Alkaline Earth"] { border-left: 3px solid #ffcc88; }
+        .element[data-type="Transition Metal"] { border-left: 3px solid #6aa9ff; }
+        .element[data-type="Post-transition Metal"] { border-left: 3px solid #90ddff; }
+        .element[data-type="Metalloid"] { border-left: 3px solid #b8f2b0; }
+        .element[data-type="Halogen"] { border-left: 3px solid #ffb86b; }
+        .element[data-type="Lanthanide"] { border-left: 3px solid #b0c4ff; }
+        .element[data-type="Actinide"] { border-left: 3px solid #f2a2b0; }
+
+        .atomic-number {
+            font-size: clamp(0.4rem, 1.6vw, 0.6rem);
+            color: #9bb4e0;
+        }
+        .symbol {
+            font-size: clamp(0.7rem, 2.8vw, 1rem);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .name {
+            font-size: clamp(0.35rem, 1.4vw, 0.52rem);
+            white-space: nowrap;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+            color: #ccdbff;
+        }
+
+        .element:hover {
+            transform: translateY(-2px) scale(1.02);
+            border-color: #ffdf9c;
+            z-index: 2;
+        }
+
+        [data-tooltip] {
+            position: relative;
+        }
+        [data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0a0f1fe6;
+            backdrop-filter: blur(8px);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            white-space: nowrap;
+            color: #ffefc0;
+            border: 1px solid #809eff;
+            pointer-events: none;
+            opacity: 0;
+            transition: 0.1s;
+            z-index: 100;
+        }
+        .element:hover[data-tooltip]:before {
+            opacity: 1;
+        }
+
+        .credit {
+            text-align: center;
+            margin-top: 18px;
+            font-size: clamp(0.55rem, 2.5vw, 0.65rem);
+            color: #4f6190;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .periodic-table { gap: 3px; }
+            .element { padding: 3px 1px; }
+            .name { display: none; }
+            .element:hover .name {
+                display: block;
+                position: absolute;
+                background: #0a0f1e;
+                padding: 2px 4px;
+                border-radius: 6px;
+                font-size: 0.4rem;
+                bottom: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                white-space: nowrap;
+                z-index: 10;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .periodic-table { gap: 2px; }
+            .symbol { font-size: 0.6rem; }
+            .atomic-number { font-size: 0.35rem; }
+            .filter-btn { padding: 3px 7px; font-size: 0.6rem; }
+        }
+
+        @media (max-width: 900px) and (orientation: landscape) {
+            .name { display: none; }
+            .symbol { font-size: 0.65rem; }
+        }
+
+        @media (min-width: 1600px) {
+            .periodic-table { gap: 7px; }
+            .element { padding: 8px 4px; }
+            .symbol { font-size: 1.2rem; }
+        }
+
+        .periodic-table::-webkit-scrollbar {
+            height: 5px;
+        }
+        .periodic-table::-webkit-scrollbar-track {
+            background: #0a1020;
+            border-radius: 10px;
+        }
+        .periodic-table::-webkit-scrollbar-thumb {
+            background: #2f4b8f;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="periodic-wrapper">
+    <div class="title-section">
+        <h1>⚛️ TABEL PERIODIK 118 UNSUR ⚛️</h1>
+        <div class="sub">Filter Golongan 1A-8A • 1B-8B • Jenis Unsur | Klik saringan → menyala terang</div>
+    </div>
+
+    <div class="filter-panel">
+        <!-- Filter GOLONGAN A (1A - 8A) dan B (1B - 8B) seperti gambar -->
+        <div class="filter-section">
+            <div class="filter-title">📌 GOLONGAN UTAMA (A)</div>
+            <div class="filter-buttons" id="groupA-buttons"></div>
+        </div>
+        <div class="filter-section">
+            <div class="filter-title">🔷 GOLONGAN TRANSISI (B)</div>
+            <div class="filter-buttons" id="groupB-buttons"></div>
+        </div>
+        <div class="filter-section">
+            <div class="filter-title">🧪 FILTER JENIS UNSUR</div>
+            <div class="filter-buttons" id="type-filter-buttons"></div>
+        </div>
+
+        <div class="filter-group-row">
+            <button class="filter-btn reset-btn" id="resetAllBtn">⟳ Reset Semua Filter</button>
+            <div class="info-stats">
+                <span>✨ Menyala:</span> <span id="activeCount">118</span> / 118
+            </div>
+        </div>
+
+        <!-- Legend Warna -->
+        <div class="legend-row" id="legendContainer"></div>
+    </div>
+
+    <div class="periodic-table" id="periodicGrid"></div>
+    <div class="credit">🔍 Klik filter golongan A/B atau jenis unsur → unsur yang cocok menyala terang | Semua filter kosong = semua terang</div>
+</div>
+
+<script>
+    // ======================= DATA 118 UNSUR LENGKAP =======================
+    // Setiap unsur memiliki: atomic, symbol, name, group (nomor golongan standar 1-18), type
+    const elementsData = [
+        {atomic:1, symbol:"H", name:"Hidrogen", group:1, type:"Nonmetal"},
+        {atomic:2, symbol:"He", name:"Helium", group:18, type:"Noble Gas"},
+        {atomic:3, symbol:"Li", name:"Lithium", group:1, type:"Alkali Metal"},
+        {atomic:4, symbol:"Be", name:"Berilium", group:2, type:"Alkaline Earth"},
+        {atomic:5, symbol:"B", name:"Boron", group:13, type:"Metalloid"},
+        {atomic:6, symbol:"C", name:"Karbon", group:14, type:"Nonmetal"},
+        {atomic:7, symbol:"N", name:"Nitrogen", group:15, type:"Nonmetal"},
+        {atomic:8, symbol:"O", name:"Oksigen", group:16, type:"Nonmetal"},
+        {atomic:9, symbol:"F", name:"Fluor", group:17, type:"Halogen"},
+        {atomic:10, symbol:"Ne", name:"Neon", group:18, type:"Noble Gas"},
+        {atomic:11, symbol:"Na", name:"Natrium", group:1, type:"Alkali Metal"},
+        {atomic:12, symbol:"Mg", name:"Magnesium", group:2, type:"Alkaline Earth"},
+        {atomic:13, symbol:"Al", name:"Aluminium", group:13, type:"Post-transition Metal"},
+        {atomic:14, symbol:"Si", name:"Silikon", group:14, type:"Metalloid"},
+        {atomic:15, symbol:"P", name:"Fosfor", group:15, type:"Nonmetal"},
+        {atomic:16, symbol:"S", name:"Sulfur", group:16, type:"Nonmetal"},
+        {atomic:17, symbol:"Cl", name:"Klor", group:17, type:"Halogen"},
+        {atomic:18, symbol:"Ar", name:"Argon", group:18, type:"Noble Gas"},
+        {atomic:19, symbol:"K", name:"Kalium", group:1, type:"Alkali Metal"},
+        {atomic:20, symbol:"Ca", name:"Kalsium", group:2, type:"Alkaline Earth"},
+        {atomic:21, symbol:"Sc", name:"Skandium", group:3, type:"Transition Metal"},
+        {atomic:22, symbol:"Ti", name:"Titanium", group:4, type:"Transition Metal"},
+        {atomic:23, symbol:"V", name:"Vanadium", group:5, type:"Transition Metal"},
+        {atomic:24, symbol:"Cr", name:"Kromium", group:6, type:"Transition Metal"},
+        {atomic:25, symbol:"Mn", name:"Mangan", group:7, type:"Transition Metal"},
+        {atomic:26, symbol:"Fe", name:"Besi", group:8, type:"Transition Metal"},
+        {atomic:27, symbol:"Co", name:"Kobalt", group:9, type:"Transition Metal"},
+        {atomic:28, symbol:"Ni", name:"Nikel", group:10, type:"Transition Metal"},
+        {atomic:29, symbol:"Cu", name:"Tembaga", group:11, type:"Transition Metal"},
+        {atomic:30, symbol:"Zn", name:"Seng", group:12, type:"Transition Metal"},
+        {atomic:31, symbol:"Ga", name:"Gallium", group:13, type:"Post-transition Metal"},
+        {atomic:32, symbol:"Ge", name:"Germanium", group:14, type:"Metalloid"},
+        {atomic:33, symbol:"As", name:"Arsen", group:15, type:"Metalloid"},
+        {atomic:34, symbol:"Se", name:"Selenium", group:16, type:"Nonmetal"},
+        {atomic:35, symbol:"Br", name:"Brom", group:17, type:"Halogen"},
+        {atomic:36, symbol:"Kr", name:"Kripton", group:18, type:"Noble Gas"},
+        {atomic:37, symbol:"Rb", name:"Rubidium", group:1, type:"Alkali Metal"},
+        {atomic:38, symbol:"Sr", name:"Stronsium", group:2, type:"Alkaline Earth"},
+        {atomic:39, symbol:"Y", name:"Yttrium", group:3, type:"Transition Metal"},
+        {atomic:40, symbol:"Zr", name:"Zirkonium", group:4, type:"Transition Metal"},
+        {atomic:41, symbol:"Nb", name:"Niobium", group:5, type:"Transition Metal"},
+        {atomic:42, symbol:"Mo", name:"Molibdenum", group:6, type:"Transition Metal"},
+        {atomic:43, symbol:"Tc", name:"Teknesium", group:7, type:"Transition Metal"},
+        {atomic:44, symbol:"Ru", name:"Rutenium", group:8, type:"Transition Metal"},
+        {atomic:45, symbol:"Rh", name:"Rodium", group:9, type:"Transition Metal"},
+        {atomic:46, symbol:"Pd", name:"Paladium", group:10, type:"Transition Metal"},
+        {atomic:47, symbol:"Ag", name:"Perak", group:11, type:"Transition Metal"},
+        {atomic:48, symbol:"Cd", name:"Kadmium", group:12, type:"Transition Metal"},
+        {atomic:49, symbol:"In", name:"Indium", group:13, type:"Post-transition Metal"},
+        {atomic:50, symbol:"Sn", name:"Timah", group:14, type:"Post-transition Metal"},
+        {atomic:51, symbol:"Sb", name:"Antimon", group:15, type:"Metalloid"},
+        {atomic:52, symbol:"Te", name:"Tellurium", group:16, type:"Metalloid"},
+        {atomic:53, symbol:"I", name:"Iodium", group:17, type:"Halogen"},
+        {atomic:54, symbol:"Xe", name:"Xenon", group:18, type:"Noble Gas"},
+        {atomic:55, symbol:"Cs", name:"Cesium", group:1, type:"Alkali Metal"},
+        {atomic:56, symbol:"Ba", name:"Barium", group:2, type:"Alkaline Earth"},
+        {atomic:57, symbol:"La", name:"Lantanum", group:3, type:"Lanthanide"},
+        {atomic:58, symbol:"Ce", name:"Serium", group:101, type:"Lanthanide"},
+        {atomic:59, symbol:"Pr", name:"Praseodimium", group:102, type:"Lanthanide"},
+        {atomic:60, symbol:"Nd", name:"Neodimium", group:103, type:"Lanthanide"},
+        {atomic:61, symbol:"Pm", name:"Prometium", group:104, type:"Lanthanide"},
+        {atomic:62, symbol:"Sm", name:"Samarium", group:105, type:"Lanthanide"},
+        {atomic:63, symbol:"Eu", name:"Europium", group:106, type:"Lanthanide"},
+        {atomic:64, symbol:"Gd", name:"Gadolinium", group:107, type:"Lanthanide"},
+        {atomic:65, symbol:"Tb", name:"Terbium", group:108, type:"Lanthanide"},
+        {atomic:66, symbol:"Dy", name:"Disprosium", group:109, type:"Lanthanide"},
+        {atomic:67, symbol:"Ho", name:"Holmium", group:110, type:"Lanthanide"},
+        {atomic:68, symbol:"Er", name:"Erbium", group:111, type:"Lanthanide"},
+        {atomic:69, symbol:"Tm", name:"Thulium", group:112, type:"Lanthanide"},
+        {atomic:70, symbol:"Yb", name:"Ytterbium", group:113, type:"Lanthanide"},
+        {atomic:71, symbol:"Lu", name:"Lutetium", group:114, type:"Lanthanide"},
+        {atomic:72, symbol:"Hf", name:"Hafnium", group:4, type:"Transition Metal"},
+        {atomic:73, symbol:"Ta", name:"Tantalum", group:5, type:"Transition Metal"},
+        {atomic:74, symbol:"W", name:"Tungsten", group:6, type:"Transition Metal"},
+        {atomic:75, symbol:"Re", name:"Rhenium", group:7, type:"Transition Metal"},
+        {atomic:76, symbol:"Os", name:"Osmium", group:8, type:"Transition Metal"},
+        {atomic:77, symbol:"Ir", name:"Iridium", group:9, type:"Transition Metal"},
+        {atomic:78, symbol:"Pt", name:"Platina", group:10, type:"Transition Metal"},
+        {atomic:79, symbol:"Au", name:"Emas", group:11, type:"Transition Metal"},
+        {atomic:80, symbol:"Hg", name:"Raksa", group:12, type:"Transition Metal"},
+        {atomic:81, symbol:"Tl", name:"Talium", group:13, type:"Post-transition Metal"},
+        {atomic:82, symbol:"Pb", name:"Timbal", group:14, type:"Post-transition Metal"},
+        {atomic:83, symbol:"Bi", name:"Bismut", group:15, type:"Post-transition Metal"},
+        {atomic:84, symbol:"Po", name:"Polonium", group:16, type:"Post-transition Metal"},
+        {atomic:85, symbol:"At", name:"Astatin", group:17, type:"Halogen"},
+        {atomic:86, symbol:"Rn", name:"Radon", group:18, type:"Noble Gas"},
+        {atomic:87, symbol:"Fr", name:"Fransium", group:1, type:"Alkali Metal"},
+        {atomic:88, symbol:"Ra", name:"Radium", group:2, type:"Alkaline Earth"},
+        {atomic:89, symbol:"Ac", name:"Aktinium", group:3, type:"Actinide"},
+        {atomic:90, symbol:"Th", name:"Thorium", group:201, type:"Actinide"},
+        {atomic:91, symbol:"Pa", name:"Protaktinium", group:202, type:"Actinide"},
+        {atomic:92, symbol:"U", name:"Uranium", group:203, type:"Actinide"},
+        {atomic:93, symbol:"Np", name:"Neptunium", group:204, type:"Actinide"},
+        {atomic:94, symbol:"Pu", name:"Plutonium", group:205, type:"Actinide"},
+        {atomic:95, symbol:"Am", name:"Amerisium", group:206, type:"Actinide"},
+        {atomic:96, symbol:"Cm", name:"Curium", group:207, type:"Actinide"},
+        {atomic:97, symbol:"Bk", name:"Berkelium", group:208, type:"Actinide"},
+        {atomic:98, symbol:"Cf", name:"Kalifornium", group:209, type:"Actinide"},
+        {atomic:99, symbol:"Es", name:"Einsteinium", group:210, type:"Actinide"},
+        {atomic:100, symbol:"Fm", name:"Fermium", group:211, type:"Actinide"},
+        {atomic:101, symbol:"Md", name:"Mendelevium", group:212, type:"Actinide"},
+        {atomic:102, symbol:"No", name:"Nobelium", group:213, type:"Actinide"},
+        {atomic:103, symbol:"Lr", name:"Lawrensium", group:214, type:"Actinide"},
+        {atomic:104, symbol:"Rf", name:"Rutherfordium", group:4, type:"Transition Metal"},
+        {atomic:105, symbol:"Db", name:"Dubnium", group:5, type:"Transition Metal"},
+        {atomic:106, symbol:"Sg", name:"Seaborgium", group:6, type:"Transition Metal"},
+        {atomic:107, symbol:"Bh", name:"Bohrium", group:7, type:"Transition Metal"},
+        {atomic:108, symbol:"Hs", name:"Hassium", group:8, type:"Transition Metal"},
+        {atomic:109, symbol:"Mt", name:"Meitnerium", group:9, type:"Transition Metal"},
+        {atomic:110, symbol:"Ds", name:"Darmstadtium", group:10, type:"Transition Metal"},
+        {atomic:111, symbol:"Rg", name:"Roentgenium", group:11, type:"Transition Metal"},
+        {atomic:112, symbol:"Cn", name:"Copernicium", group:12, type:"Transition Metal"},
+        {atomic:113, symbol:"Nh", name:"Nihonium", group:13, type:"Post-transition Metal"},
+        {atomic:114, symbol:"Fl", name:"Flerovium", group:14, type:"Post-transition Metal"},
+        {atomic:115, symbol:"Mc", name:"Moscovium", group:15, type:"Post-transition Metal"},
+        {atomic:116, symbol:"Lv", name:"Livermorium", group:16, type:"Post-transition Metal"},
+        {atomic:117, symbol:"Ts", name:"Tennessine", group:17, type:"Halogen"},
+        {atomic:118, symbol:"Og", name:"Oganesson", group:18, type:"Noble Gas"}
+    ];
+
+    // Mapping nomor golongan ke nama 1A-8A dan 1B-8B
+    // Golongan A: 1,2,13,14,15,16,17,18 (dalam sistem lama: 1A,2A,3A-8A)
+    // Golongan B: 3-12 (logam transisi: 3B,4B,5B,6B,7B,8B,1B,2B)
+    const groupAToLabel = {1:"1A", 2:"2A", 13:"3A", 14:"4A", 15:"5A", 16:"6A", 17:"7A", 18:"8A"};
+    const groupBToLabel = {3:"3B", 4:"4B", 5:"5B", 6:"6B", 7:"7B", 8:"8B", 9:"8B", 10:"8B", 11:"1B", 12:"2B"};
+    
+    // Daftar group A (1,2,13,14,15,16,17,18) dan group B (3-12)
+    const groupAList = [1,2,13,14,15,16,17,18];
+    const groupBList = [3,4,5,6,7,8,9,10,11,12];
+    
+    // Semua jenis unsur
+    const allTypes = [...new Set(elementsData.map(el => el.type))];
+    
+    // State filter
+    let activeGroupsA = new Set();   // menyimpan nomor group A yang dipilih
+    let activeGroupsB = new Set();   // menyimpan nomor group B yang dipilih
+    let activeTypes = new Set();
+    
+    let elementRefs = [];
+    
+    const container = document.getElementById("periodicGrid");
+    const groupABtnDiv = document.getElementById("groupA-buttons");
+    const groupBBtnDiv = document.getElementById("groupB-buttons");
+    const typeBtnDiv = document.getElementById("type-filter-buttons");
+    const activeCountSpan = document.getElementById("activeCount");
+    const resetBtn = document.getElementById("resetAllBtn");
+    
+    // Helper grid
+    function getGridGroup(el) {
+        let g = el.group;
+        if(g >= 101 && g <= 114) return 3 + (el.atomic - 57) % 15;
+        if(g >= 201 && g <= 214) return 3 + (el.atomic - 89) % 15;
+        return g;
+    }
+    function getPeriod(atomic) {
+        if(atomic <= 2) return 1;
+        if(atomic <= 10) return 2;
+        if(atomic <= 18) return 3;
+        if(atomic <= 36) return 4;
+        if(atomic <= 54) return 5;
+        if(atomic <= 86) return 6;
+        return 7;
+    }
+    
+    function buildGrid() {
+        container.innerHTML = "";
+        elementRefs = [];
+        const rows = Array(12).fill().map(() => Array(19).fill(null));
+        elementsData.forEach(el => {
+            let col = getGridGroup(el);
+            let row = getPeriod(el.atomic);
+            if(el.type === "Lanthanide" && el.atomic >= 58) row = 8;
+            if(el.type === "Actinide" && el.atomic >= 90) row = 9;
+            if(col >= 1 && col <= 18 && rows[row]) rows[row][col] = el;
+        });
+        for(let r = 1; r <= 9; r++) {
+            for(let c = 1; c <= 18; c++) {
+                const el = rows[r]?.[c];
+                if(el) {
+                    const div = document.createElement("div");
+                    div.className = "element";
+                    div.setAttribute("data-type", el.type);
+                    div.setAttribute("data-group", el.group);
+                    div.setAttribute("data-tooltip", `${el.name} (${el.symbol}) | ${el.type} | Golongan ${el.group} | Z=${el.atomic}`);
+                    div.innerHTML = `<div class="atomic-number">${el.atomic}</div><div class="symbol">${el.symbol}</div><div class="name">${el.name}</div>`;
+                    container.appendChild(div);
+                    elementRefs.push({dom: div, group: el.group, type: el.type});
+                } else {
+                    const empty = document.createElement("div");
+                    empty.style.background = "rgba(5,10,20,0.2)";
+                    empty.style.borderRadius = "8px";
+                    empty.style.border = "1px dashed rgba(70,110,180,0.2)";
+                    empty.style.minHeight = "50px";
+                    container.appendChild(empty);
+                }
+            }
+        }
+    }
+    
+    // Fungsi untuk mengecek apakah suatu unsur termasuk group A atau B dan cocok filter
+    function isGroupMatch(groupNum) {
+        // Cek apakah termasuk group A
+        if(groupAList.includes(groupNum)) {
+            if(activeGroupsA.size === 0) return true; // tidak ada filter A berarti semua A dianggap aktif
+            return activeGroupsA.has(groupNum);
+        }
+        // Cek apakah termasuk group B
+        else if(groupBList.includes(groupNum)) {
+            if(activeGroupsB.size === 0) return true;
+            return activeGroupsB.has(groupNum);
+        }
+        // Lanthanide & Actinide (group 101-114, 201-214) tidak termasuk A/B, mereka selalu dianggap match jika tidak ada filter A/B yang aktif?
+        // Aturan: jika tidak ada filter A dan B yang aktif -> semua match. Jika ada filter A aktif, lanthanide/aktinide tidak ikut (karena bukan A), jika filter B aktif juga tidak ikut.
+        // Lebih intuitif: Lantanida/Aktinida tidak terpengaruh filter golongan A/B (dianggap netral). Tapi agar tidak membingungkan, kita buat: jika tidak ada filter A dan B aktif -> semua terang. Jika ada filter A atau B aktif, lanthanide/aktinide ikut hanya jika filter jenisnya cocok (nanti di typeMatch)
+        // Untuk kemudahan, kita buat: lanthanide/aktinide dianggap matchGolongan = (activeGroupsA.size===0 && activeGroupsB.size===0)
+        if(activeGroupsA.size === 0 && activeGroupsB.size === 0) return true;
+        return false; // lanthanide/aktinide tidak termasuk golongan A/B, jadi tidak akan terpilih jika filter golongan aktif
+    }
+    
+    function updateHighlight() {
+        let activeCount = 0;
+        elementRefs.forEach(ref => {
+            const groupMatch = isGroupMatch(ref.group);
+            const typeMatch = (activeTypes.size === 0) || activeTypes.has(ref.type);
+            const isActive = groupMatch && typeMatch;
+            if(isActive) activeCount++;
+            if(isActive) {
+                ref.dom.classList.remove("dimmed");
+                ref.dom.classList.add("highlight-active");
+            } else {
+                ref.dom.classList.remove("highlight-active");
+                ref.dom.classList.add("dimmed");
+            }
+        });
+        activeCountSpan.innerText = activeCount;
+    }
+    
+    function renderFilterButtons() {
+        // Tombol Golongan A (1A-8A)
+        groupABtnDiv.innerHTML = "";
+        groupAList.forEach(grp => {
+            const label = groupAToLabel[grp];
+            const btn = document.createElement("button");
+            btn.className = "filter-btn" + (activeGroupsA.has(grp) ? " active" : "");
+            btn.textContent = label;
+            btn.onclick = () => {
+                if(activeGroupsA.has(grp)) activeGroupsA.delete(grp);
+                else activeGroupsA.add(grp);
+                renderFilterButtons();
+                updateHighlight();
+            };
+            groupABtnDiv.appendChild(btn);
+        });
+        
+        // Tombol Golongan B (1B-8B) - urutan 3B,4B,5B,6B,7B,8B,1B,2B
+        groupBBtnDiv.innerHTML = "";
+        groupBList.forEach(grp => {
+            const label = groupBToLabel[grp];
+            const btn = document.createElement("button");
+            btn.className = "filter-btn" + (activeGroupsB.has(grp) ? " active" : "");
+            btn.textContent = label;
+            btn.onclick = () => {
+                if(activeGroupsB.has(grp)) activeGroupsB.delete(grp);
+                else activeGroupsB.add(grp);
+                renderFilterButtons();
+                updateHighlight();
+            };
+            groupBBtnDiv.appendChild(btn);
+        });
+        
+        // Tombol Jenis Unsur
+        typeBtnDiv.innerHTML = "";
+        allTypes.forEach(typ => {
+            const btn = document.createElement("button");
+            btn.className = "filter-btn" + (activeTypes.has(typ) ? " active" : "");
+            btn.textContent = typ;
+            btn.onclick = () => {
+                if(activeTypes.has(typ)) activeTypes.delete(typ);
+                else activeTypes.add(typ);
+                renderFilterButtons();
+                updateHighlight();
+            };
+            typeBtnDiv.appendChild(btn);
+        });
+    }
+    
+    function resetFilters() {
+        activeGroupsA.clear();
+        activeGroupsB.clear();
+        activeTypes.clear();
+        renderFilterButtons();
+        updateHighlight();
+    }
+    
+    function buildLegend() {
+        const legendMap = [
+            {type:"Nonmetal", color:"#6bc8ff"}, {type:"Noble Gas", color:"#d9b4ff"},
+            {type:"Alkali Metal", color:"#ffaa88"}, {type:"Alkaline Earth", color:"#ffcc88"},
+            {type:"Transition Metal", color:"#6aa9ff"}, {type:"Post-transition Metal", color:"#90ddff"},
+            {type:"Metalloid", color:"#b8f2b0"}, {type:"Halogen", color:"#ffb86b"},
+            {type:"Lanthanide", color:"#b0c4ff"}, {type:"Actinide", color:"#f2a2b0"}
+        ];
+        const legendDiv = document.getElementById("legendContainer");
+        legendDiv.innerHTML = `<span style="font-size:0.6rem;">🎨 JENIS UNSUR :</span>`;
+        legendMap.forEach(item => {
+            const span = document.createElement("span"); span.className = "legend-item";
+            span.innerHTML = `<div class="legend-color" style="background:${item.color};"></div><span>${item.type}</span>`;
+            legendDiv.appendChild(span);
+        });
+    }
+    
+    function init() {
+        buildGrid();
+        buildLegend();
+        resetFilters();
+        resetBtn.addEventListener("click", resetFilters);
+    }
+    init();
+</script>
+</body>
+</html>
